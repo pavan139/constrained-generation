@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-11-15T04:19:43.552376+00:00",
+  "generated_at_utc": "2026-12-29T02:28:30.659065+00:00",
   "repository": "constrained-generation",
-  "source_sha256": "e91e6ab33b3da5280865cab21227d463a41ae03ec7d3d56e5a837f7d92baac05",
-  "python": "3.12.14",
-  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "source_sha256": "2116ec4d79f95d854f027ced1a4c4a8d3874adacf24c264820ae2931c4b787e8",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
   "scope": "software_contracts_and_labeled_synthetic_experiments",
-  "tests_discovered": 41,
+  "tests_discovered": 45,
   "tests_skipped": 0,
-  "tests_executed": 41,
+  "tests_executed": 45,
   "external_provider_calls": false,
   "full_model_accuracy_benchmark_run": false,
   "passed": true,
@@ -27,7 +27,7 @@
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/workspace/applied-ai-labs/.venv/bin/python",
+        "/home/user/venv-5.27.1/bin/python",
         "-m",
         "ruff",
         "check",
@@ -35,7 +35,7 @@
         "tests",
         "devtools"
       ],
-      "seconds": 0.068023
+      "seconds": 0.032199
     },
     {
       "name": "format",
@@ -46,7 +46,7 @@
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/workspace/applied-ai-labs/.venv/bin/python",
+        "/home/user/venv-5.27.1/bin/python",
         "-m",
         "ruff",
         "format",
@@ -55,7 +55,7 @@
         "tests",
         "devtools"
       ],
-      "seconds": 0.09141
+      "seconds": 0.032509
     },
     {
       "name": "compile",
@@ -66,7 +66,7 @@
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/workspace/applied-ai-labs/.venv/bin/python",
+        "/home/user/venv-5.27.1/bin/python",
         "-m",
         "compileall",
         "-q",
@@ -74,7 +74,7 @@
         "tests",
         "devtools"
       ],
-      "seconds": 0.067557
+      "seconds": 0.065161
     },
     {
       "name": "unit_tests",
@@ -82,10 +82,10 @@
       "returncode": 0,
       "stdout": "\n\n\n",
       "stdout_truncated": false,
-      "stderr": "test_beam_preserves_original_probability_and_eos_score (test_compiled.BeamSearchTests.test_beam_preserves_original_probability_and_eos_score) ... ok\ntest_budget_exhaustion_is_explicit_and_score_is_auditable (test_compiled.BeamSearchTests.test_budget_exhaustion_is_explicit_and_score_is_auditable) ... ok\ntest_invalid_distribution_and_bounds_fail (test_compiled.BeamSearchTests.test_invalid_distribution_and_bounds_fail) ... ok\ntest_replay_comparison_is_reproducible_and_semantically_honest (test_compiled.BeamSearchTests.test_replay_comparison_is_reproducible_and_semantically_honest) ... ok\ntest_wide_beam_matches_independent_exhaustive_enumeration (test_compiled.BeamSearchTests.test_wide_beam_matches_independent_exhaustive_enumeration) ... ok\ntest_all_grid_movement_and_budget_boundaries_match_interpreter (test_compiled.CompiledStateTests.test_all_grid_movement_and_budget_boundaries_match_interpreter) ... ok\ntest_command_budget_and_viability_are_stateful (test_compiled.CompiledStateTests.test_command_budget_and_viability_are_stateful) ... ok\ntest_incremental_semantic_state_matches_independent_interpreter (test_compiled.CompiledStateTests.test_incremental_semantic_state_matches_independent_interpreter) ... ok\ntest_item_ownership_primitives_match_interpreter (test_compiled.CompiledStateTests.test_item_ownership_primitives_match_interpreter) ... ok\ntest_reference_equivalence_on_all_two_command_prefixes (test_compiled.CompiledStateTests.test_reference_equivalence_on_all_two_command_prefixes) ... ok\ntest_token_trie_matches_direct_token_transition_and_caches (test_compiled.CompiledStateTests.test_token_trie_matches_direct_token_transition_and_caches) ... ok\ntest_vocabulary_is_immutable_and_invalid_budgets_reject (test_compiled.CompiledStateTests.test_vocabulary_is_immutable_and_invalid_budgets_reject) ... ok\ntest_context_dependent_decoder_explicitly_falls_back (test_compiled.FallbackTests.test_context_dependent_decoder_explicitly_falls_back) ... ok\ntest_deterministic_replay (test_generation.DecoderTests.test_deterministic_replay) ... ok\ntest_equivalent_split_moves_preserve_instruction_success (test_generation.DecoderTests.test_equivalent_split_moves_preserve_instruction_success) ... ok\ntest_mask_rejects_illegal_direction (test_generation.DecoderTests.test_mask_rejects_illegal_direction) ... ok\ntest_same_final_state_cannot_hide_skipped_item_actions (test_generation.DecoderTests.test_same_final_state_cannot_hide_skipped_item_actions) ... ok\ntest_syntax_and_semantics_separate_in_report (test_generation.DecoderTests.test_syntax_and_semantics_separate_in_report) ... ok\ntest_token_budget_is_not_silently_success (test_generation.DecoderTests.test_token_budget_is_not_silently_success) ... ok\ntest_valid_but_wrong_goal (test_generation.DecoderTests.test_valid_but_wrong_goal) ... ok\ntest_allowed_characters_at_decision_point (test_generation.GrammarTests.test_allowed_characters_at_decision_point) ... ok\ntest_complete_and_partial_states (test_generation.GrammarTests.test_complete_and_partial_states) ... ok\ntest_every_valid_program_prefix_is_valid (test_generation.GrammarTests.test_every_valid_program_prefix_is_valid) ... ok\ntest_exact_command_budget (test_generation.GrammarTests.test_exact_command_budget) ... ok\ntest_negative_syntax (test_generation.GrammarTests.test_negative_syntax) ... ok\ntest_failed_execution_keeps_original_state (test_generation.SemanticTests.test_failed_execution_keeps_original_state) ... ok\ntest_golden_programs_are_executable (test_generation.SemanticTests.test_golden_programs_are_executable) ... ok\ntest_independent_goal_integrity (test_generation.SemanticTests.test_independent_goal_integrity) ... ok\ntest_malformed_state_is_explicit (test_generation.SemanticTests.test_malformed_state_is_explicit) ... ok\ntest_semantic_mask_prunes_doomed_partial_commands (test_generation.SemanticTests.test_semantic_mask_prunes_doomed_partial_commands) ... ok\ntest_semantic_mask_tracks_inventory_and_movement (test_generation.SemanticTests.test_semantic_mask_tracks_inventory_and_movement) ... ok\ntest_stop_and_pick_move_drop (test_generation.SemanticTests.test_stop_and_pick_move_drop) ... ok\ntest_syntax_does_not_imply_semantics (test_generation.SemanticTests.test_syntax_does_not_imply_semantics) ... ok\ntest_total_movement_budget_boundary (test_generation.SemanticTests.test_total_movement_budget_boundary) ... ok\ntest_context_uses_all_real_limits (test_generation.TokenizerAdapterTests.test_context_uses_all_real_limits) ... ok\ntest_eos_only_after_complete_program (test_generation.TokenizerAdapterTests.test_eos_only_after_complete_program) ... ok\ntest_multi_character_token_crosses_terminals (test_generation.TokenizerAdapterTests.test_multi_character_token_crosses_terminals) ... ok\ntest_no_legal_continuation_is_an_error (test_generation.TokenizerAdapterTests.test_no_legal_continuation_is_an_error) ... ok\ntest_sparse_token_ids_and_model_vocabulary_bounds (test_generation.TokenizerAdapterTests.test_sparse_token_ids_and_model_vocabulary_bounds) ... ok\ntest_bytelevel_compiled_masks_match_reference_and_run_actual_beams (test_hf_smoke.LocalHuggingFaceSmoke.test_bytelevel_compiled_masks_match_reference_and_run_actual_beams) ... ok\ntest_inherited_forced_eos_and_min_length_cannot_override_mask (test_hf_smoke.LocalHuggingFaceSmoke.test_inherited_forced_eos_and_min_length_cannot_override_mask) ... /workspace/applied-ai-labs/.venv/lib/python3.12/site-packages/transformers/generation/utils.py:1633: UserWarning: Unfeasible length constraints: `min_length` (12) is larger than the maximum possible length (5). Generation will stop at the defined maximum length. You should decrease the minimum length and/or increase the maximum length. Note that `max_length` is set to 5, its default value.\n  warnings.warn(\n/workspace/applied-ai-labs/.venv/lib/python3.12/site-packages/transformers/generation/utils.py:1641: UserWarning: Unfeasible length constraints: `min_new_tokens` (8), when added to the prompt length (4), is larger than the maximum possible length (5). Generation will stop at the defined maximum length. You should decrease the minimum length and/or increase the maximum length. Note that `max_length` is set to 5, its default value.\n  warnings.warn(\nok\n\n----------------------------------------------------------------------\nRan 41 tests in 10.279s\n\nOK\n",
+      "stderr": "test_beam_preserves_original_probability_and_eos_score (test_compiled.BeamSearchTests.test_beam_preserves_original_probability_and_eos_score) ... ok\ntest_budget_exhaustion_is_explicit_and_score_is_auditable (test_compiled.BeamSearchTests.test_budget_exhaustion_is_explicit_and_score_is_auditable) ... ok\ntest_invalid_distribution_and_bounds_fail (test_compiled.BeamSearchTests.test_invalid_distribution_and_bounds_fail) ... ok\ntest_replay_comparison_is_reproducible_and_semantically_honest (test_compiled.BeamSearchTests.test_replay_comparison_is_reproducible_and_semantically_honest) ... ok\ntest_wide_beam_matches_independent_exhaustive_enumeration (test_compiled.BeamSearchTests.test_wide_beam_matches_independent_exhaustive_enumeration) ... ok\ntest_all_grid_movement_and_budget_boundaries_match_interpreter (test_compiled.CompiledStateTests.test_all_grid_movement_and_budget_boundaries_match_interpreter) ... ok\ntest_command_budget_and_viability_are_stateful (test_compiled.CompiledStateTests.test_command_budget_and_viability_are_stateful) ... ok\ntest_incremental_semantic_state_matches_independent_interpreter (test_compiled.CompiledStateTests.test_incremental_semantic_state_matches_independent_interpreter) ... ok\ntest_item_ownership_primitives_match_interpreter (test_compiled.CompiledStateTests.test_item_ownership_primitives_match_interpreter) ... ok\ntest_reference_equivalence_on_all_two_command_prefixes (test_compiled.CompiledStateTests.test_reference_equivalence_on_all_two_command_prefixes) ... ok\ntest_token_trie_matches_direct_token_transition_and_caches (test_compiled.CompiledStateTests.test_token_trie_matches_direct_token_transition_and_caches) ... ok\ntest_vocabulary_is_immutable_and_invalid_budgets_reject (test_compiled.CompiledStateTests.test_vocabulary_is_immutable_and_invalid_budgets_reject) ... ok\ntest_context_dependent_decoder_explicitly_falls_back (test_compiled.FallbackTests.test_context_dependent_decoder_explicitly_falls_back) ... ok\ntest_deterministic_replay (test_generation.DecoderTests.test_deterministic_replay) ... ok\ntest_equivalent_split_moves_preserve_instruction_success (test_generation.DecoderTests.test_equivalent_split_moves_preserve_instruction_success) ... ok\ntest_mask_rejects_illegal_direction (test_generation.DecoderTests.test_mask_rejects_illegal_direction) ... ok\ntest_same_final_state_cannot_hide_skipped_item_actions (test_generation.DecoderTests.test_same_final_state_cannot_hide_skipped_item_actions) ... ok\ntest_syntax_and_semantics_separate_in_report (test_generation.DecoderTests.test_syntax_and_semantics_separate_in_report) ... ok\ntest_token_budget_is_not_silently_success (test_generation.DecoderTests.test_token_budget_is_not_silently_success) ... ok\ntest_valid_but_wrong_goal (test_generation.DecoderTests.test_valid_but_wrong_goal) ... ok\ntest_allowed_characters_at_decision_point (test_generation.GrammarTests.test_allowed_characters_at_decision_point) ... ok\ntest_complete_and_partial_states (test_generation.GrammarTests.test_complete_and_partial_states) ... ok\ntest_every_valid_program_prefix_is_valid (test_generation.GrammarTests.test_every_valid_program_prefix_is_valid) ... ok\ntest_exact_command_budget (test_generation.GrammarTests.test_exact_command_budget) ... ok\ntest_negative_syntax (test_generation.GrammarTests.test_negative_syntax) ... ok\ntest_failed_execution_keeps_original_state (test_generation.SemanticTests.test_failed_execution_keeps_original_state) ... ok\ntest_golden_programs_are_executable (test_generation.SemanticTests.test_golden_programs_are_executable) ... ok\ntest_independent_goal_integrity (test_generation.SemanticTests.test_independent_goal_integrity) ... ok\ntest_malformed_state_is_explicit (test_generation.SemanticTests.test_malformed_state_is_explicit) ... ok\ntest_semantic_mask_prunes_doomed_partial_commands (test_generation.SemanticTests.test_semantic_mask_prunes_doomed_partial_commands) ... ok\ntest_semantic_mask_tracks_inventory_and_movement (test_generation.SemanticTests.test_semantic_mask_tracks_inventory_and_movement) ... ok\ntest_stop_and_pick_move_drop (test_generation.SemanticTests.test_stop_and_pick_move_drop) ... ok\ntest_syntax_does_not_imply_semantics (test_generation.SemanticTests.test_syntax_does_not_imply_semantics) ... ok\ntest_total_movement_budget_boundary (test_generation.SemanticTests.test_total_movement_budget_boundary) ... ok\ntest_context_uses_all_real_limits (test_generation.TokenizerAdapterTests.test_context_uses_all_real_limits) ... ok\ntest_eos_only_after_complete_program (test_generation.TokenizerAdapterTests.test_eos_only_after_complete_program) ... ok\ntest_multi_character_token_crosses_terminals (test_generation.TokenizerAdapterTests.test_multi_character_token_crosses_terminals) ... ok\ntest_no_legal_continuation_is_an_error (test_generation.TokenizerAdapterTests.test_no_legal_continuation_is_an_error) ... ok\ntest_sparse_token_ids_and_model_vocabulary_bounds (test_generation.TokenizerAdapterTests.test_sparse_token_ids_and_model_vocabulary_bounds) ... ok\ntest_bytelevel_compiled_masks_match_reference_and_run_actual_beams (test_hf_smoke.LocalHuggingFaceSmoke.test_bytelevel_compiled_masks_match_reference_and_run_actual_beams) ... [transformers] Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 278), got 50256. This may result in unexpected behavior.\n\rWriting model shards:   0%|          | 0/1 [00:00<?, ?it/s]\rWriting model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:00<00:00, 637.82it/s]\n\rLoading weights:   0%|          | 0/16 [00:00<?, ?it/s]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 16/16 [00:00<00:00, 21767.39it/s]\nok\ntest_checkpoint_generation_defaults_change_no_output (test_hf_smoke.LocalHuggingFaceSmoke.test_checkpoint_generation_defaults_change_no_output) ... \rWriting model shards:   0%|          | 0/1 [00:00<?, ?it/s]\rWriting model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:00<00:00, 1387.01it/s]\n\rWriting model shards:   0%|          | 0/1 [00:00<?, ?it/s]\rWriting model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:00<00:00, 2669.83it/s]\n\rLoading weights:   0%|          | 0/16 [00:00<?, ?it/s]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 16/16 [00:00<00:00, 24781.71it/s]\n\rLoading weights:   0%|          | 0/16 [00:00<?, ?it/s]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 16/16 [00:00<00:00, 26757.92it/s]\nok\ntest_half_precision_checkpoint_still_runs_in_float32 (test_hf_smoke.LocalHuggingFaceSmoke.test_half_precision_checkpoint_still_runs_in_float32) ... \rWriting model shards:   0%|          | 0/1 [00:00<?, ?it/s]\rWriting model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:00<00:00, 1445.81it/s]\n\rLoading weights:   0%|          | 0/16 [00:00<?, ?it/s]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 16/16 [00:00<00:00, 22133.53it/s]\n\rLoading weights:   0%|          | 0/16 [00:00<?, ?it/s]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 16/16 [00:00<00:00, 20680.70it/s]\nok\ntest_inherited_forced_eos_and_min_length_cannot_override_mask (test_hf_smoke.LocalHuggingFaceSmoke.test_inherited_forced_eos_and_min_length_cannot_override_mask) ... \rWriting model shards:   0%|          | 0/1 [00:00<?, ?it/s]\rWriting model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:00<00:00, 1903.91it/s]\n/home/user/venv-5.27.1/lib/python3.13/site-packages/transformers/generation/utils.py:2030: UserWarning: Unfeasible length constraints: `min_length` (12) is larger than the maximum possible length (5). Generation will stop at the defined maximum length. You should decrease the minimum length and/or increase the maximum length. Note that `max_length` is set to 5, its default value.\n  warnings.warn(\n/home/user/venv-5.27.1/lib/python3.13/site-packages/transformers/generation/utils.py:2038: UserWarning: Unfeasible length constraints: `min_new_tokens` (8), when added to the prompt length (4), is larger than the maximum possible length (5). Generation will stop at the defined maximum length. You should decrease the minimum length and/or increase the maximum length. Note that `max_length` is set to 5, its default value.\n  warnings.warn(\n\rLoading weights:   0%|          | 0/16 [00:00<?, ?it/s]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 16/16 [00:00<00:00, 20951.88it/s]\nok\ntest_override_that_survives_isolation_stops_the_run (test_hf_smoke.LocalHuggingFaceSmoke.test_override_that_survives_isolation_stops_the_run) ... \rWriting model shards:   0%|          | 0/1 [00:00<?, ?it/s]\rWriting model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:00<00:00, 2280.75it/s]\n\rLoading weights:   0%|          | 0/16 [00:00<?, ?it/s]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 16/16 [00:00<00:00, 7698.62it/s]\nok\ntest_token_outside_the_mask_is_reported (test_hf_smoke.MaskAuditTests.test_token_outside_the_mask_is_reported) ... ok\n\n----------------------------------------------------------------------\nRan 45 tests in 4.000s\n\nOK\n",
       "stderr_truncated": false,
       "command": [
-        "/workspace/applied-ai-labs/.venv/bin/python",
+        "/home/user/venv-5.27.1/bin/python",
         "-m",
         "unittest",
         "discover",
@@ -93,7 +93,7 @@
         "tests",
         "-v"
       ],
-      "seconds": 11.318702
+      "seconds": 4.983547
     },
     {
       "name": "demo",
@@ -104,14 +104,14 @@
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/workspace/applied-ai-labs/.venv/bin/python",
+        "/home/user/venv-5.27.1/bin/python",
         "-m",
         "constrained_generation",
         "demo",
         "--output",
-        "/tmp/cli-reports-cnztt_q2/demo.json"
+        "/tmp/cli-reports-1gf_uw8z/demo.json"
       ],
-      "seconds": 0.146636,
+      "seconds": 0.114834,
       "report": {
         "experiment": "deterministic synthetic candidate replay; NOT trained-model accuracy",
         "learned_model_evaluated": false,
@@ -342,14 +342,14 @@
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/workspace/applied-ai-labs/.venv/bin/python",
+        "/home/user/venv-5.27.1/bin/python",
         "-m",
         "constrained_generation",
         "evaluate",
         "--output",
-        "/tmp/cli-reports-cnztt_q2/evaluate.json"
+        "/tmp/cli-reports-1gf_uw8z/evaluate.json"
       ],
-      "seconds": 0.254117,
+      "seconds": 0.167578,
       "report": {
         "experiment": "deterministic synthetic candidate replay; NOT trained-model accuracy",
         "learned_model_evaluated": false,
@@ -1576,12 +1576,12 @@
       "name": "wheel_build",
       "passed": true,
       "returncode": 0,
-      "stdout": "Processing /workspace/applied-ai-repositories/constrained-generation\n  Preparing metadata (pyproject.toml): started\n  Preparing metadata (pyproject.toml): finished with status 'done'\nBuilding wheels for collected packages: constrained-generation\n  Building wheel for constrained-generation (pyproject.toml): started\n  Building wheel for constrained-generation (pyproject.toml): finished with status 'done'\n  Created wheel for constrained-generation: filename=constrained_generation-0.1.0-py3-none-any.whl size=21504 sha256=e1857598be787c0c3607f07ee0d391cfff1cfc57f65be2f5cbe5bc207f4be2de\n  Stored in directory: /home/agent/.cache/pip/wheels/5c/e3/ee/9a7a32b2fddf87e6e24b53dba7207394ed258545f1eeb6a14a\nSuccessfully built constrained-generation\n",
+      "stdout": "Processing ./.\n  Preparing metadata (pyproject.toml): started\n  Preparing metadata (pyproject.toml): finished with status 'done'\nBuilding wheels for collected packages: constrained-generation\n  Building wheel for constrained-generation (pyproject.toml): started\n  Building wheel for constrained-generation (pyproject.toml): finished with status 'done'\n  Created wheel for constrained-generation: filename=constrained_generation-0.1.0-py3-none-any.whl size=21938 sha256=6ba6390d8852a0034310237c50cbe4cfb1ff03bc08b6e7f99110f7a2a82d9678\n  Stored in directory: /tmp/pip-ephem-wheel-cache-iea8fftc/wheels/b7/52/bc/068c1352fe69c9f0193f9eabf710b24c051da0524be5c82b01\nSuccessfully built constrained-generation\n",
       "stdout_truncated": false,
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/workspace/applied-ai-labs/.venv/bin/python",
+        "/home/user/venv-5.27.1/bin/python",
         "-m",
         "pip",
         "wheel",
@@ -1589,10 +1589,10 @@
         "--no-build-isolation",
         "--no-index",
         "--wheel-dir",
-        "/tmp/cold-wheel-u6ymuoo3/wheels",
+        "/tmp/cold-wheel-bgso2n5m/wheels",
         "."
       ],
-      "seconds": 1.200415
+      "seconds": 1.319729
     },
     {
       "name": "wheel_install",
@@ -1603,32 +1603,32 @@
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/tmp/cold-wheel-u6ymuoo3/environment/bin/python",
+        "/tmp/cold-wheel-bgso2n5m/environment/bin/python",
         "-I",
         "-m",
         "pip",
         "install",
         "--no-deps",
         "--no-index",
-        "/tmp/cold-wheel-u6ymuoo3/wheels/constrained_generation-0.1.0-py3-none-any.whl"
+        "/tmp/cold-wheel-bgso2n5m/wheels/constrained_generation-0.1.0-py3-none-any.whl"
       ],
-      "seconds": 0.853332
+      "seconds": 0.373608
     },
     {
       "name": "wheel_import_origin",
       "passed": true,
       "returncode": 0,
-      "stdout": "/tmp/cold-wheel-u6ymuoo3/environment/lib/python3.12/site-packages/constrained_generation/__init__.py\n",
+      "stdout": "/tmp/cold-wheel-bgso2n5m/environment/lib/python3.13/site-packages/constrained_generation/__init__.py\n",
       "stdout_truncated": false,
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/tmp/cold-wheel-u6ymuoo3/environment/bin/python",
+        "/tmp/cold-wheel-bgso2n5m/environment/bin/python",
         "-I",
         "-c",
         "import constrained_generation as module; import sys; from pathlib import Path; assert Path(module.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); print(module.__file__)"
       ],
-      "seconds": 0.064882
+      "seconds": 0.032465
     },
     {
       "name": "wheel_demo",
@@ -1639,15 +1639,15 @@
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/tmp/cold-wheel-u6ymuoo3/environment/bin/python",
+        "/tmp/cold-wheel-bgso2n5m/environment/bin/python",
         "-I",
         "-m",
         "constrained_generation",
         "demo",
         "--output",
-        "/tmp/cli-reports-_zw9dl5b/demo.json"
+        "/tmp/cli-reports-n6x9sixk/demo.json"
       ],
-      "seconds": 0.227136,
+      "seconds": 0.06483,
       "report": {
         "experiment": "deterministic synthetic candidate replay; NOT trained-model accuracy",
         "learned_model_evaluated": false,
@@ -1878,15 +1878,15 @@
       "stderr": "",
       "stderr_truncated": false,
       "command": [
-        "/tmp/cold-wheel-u6ymuoo3/environment/bin/python",
+        "/tmp/cold-wheel-bgso2n5m/environment/bin/python",
         "-I",
         "-m",
         "constrained_generation",
         "evaluate",
         "--output",
-        "/tmp/cli-reports-_zw9dl5b/evaluate.json"
+        "/tmp/cli-reports-n6x9sixk/evaluate.json"
       ],
-      "seconds": 0.454579,
+      "seconds": 0.165642,
       "report": {
         "experiment": "deterministic synthetic candidate replay; NOT trained-model accuracy",
         "learned_model_evaluated": false,

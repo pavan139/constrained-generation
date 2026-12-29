@@ -7,12 +7,23 @@ The review inspected finite-state recognition, parser/interpreter boundaries, re
 | Reproduction | Before | Correction and regression evidence |
 | --- | --- | --- |
 | A tokenizer with actual IDs `{0, 1, 9}` and length 3 | Enumerating `range(len(tokenizer))` attempted nonexistent ID 2 and raised `KeyError` | Enumerate real `get_vocab()` IDs, validate IDs and intersect with model output-vocabulary bounds. Regression tests require legal ID 9 and reject it when the output vocabulary is too small. |
-| A checkpoint with `forced_eos_token_id=0`, `min_new_tokens=8`, and a one-token budget | Forced EOS overrode an allowlist containing only the STOP token; generated text was empty and syntactically invalid | Fresh greedy generation plus `use_model_defaults=False` where supported isolates the experiment. A real random-checkpoint regression now generates `STOP`; it correctly remains budget-exhausted because there is no token left for EOS. |
+| A checkpoint with `forced_eos_token_id=0`, `min_new_tokens=8`, and a one-token budget | Forced EOS overrode an allowlist containing only the STOP token; generated text was empty and syntactically invalid | Replacing `model.generation_config` with the fresh greedy config isolates the experiment on Transformers 4 and 5, and every masked output is checked against the mask. A real random-checkpoint regression now generates `STOP`; it correctly remains budget-exhausted because there is no token left for EOS. |
 | Compare predicted and golden final states through the same interpreter only | Shared semantics errors could contaminate the oracle | Tasks carry directly constructed goal labels; inconsistent golden execution fails before predictions are scored. |
 | Omit PICK/DROP actions without changing the final state | Final-state goal success alone credited the omission | A separate instruction metric compares canonical action traces, permitting split movement while rejecting skipped effects. |
 | Non-State initial input or conflicting model/tokenizer context limits | Attribute error or an overly permissive context decision | Typed initial-state validation and minimum real context limits now fail explicitly. |
 
-A fresh `GenerationConfig` alone was initially tested and proved insufficient on Transformers 4.57.1, which merges model-specific defaults into default-valued fields. The committed correction explicitly disables that merge when the installed API supports it. This behavior is covered by an actual checkpoint test, not only a fake tokenizer.
+A fresh `GenerationConfig` alone was initially tested and proved insufficient on Transformers 4.57.1, which merges model-specific defaults into default-valued fields. The first correction passed `use_model_defaults=False` when `generate()` accepted that argument. This behavior is covered by an actual checkpoint test, not only a fake tokenizer.
+
+## Transformers 5
+
+Transformers 5.27.1 has no `use_model_defaults` argument, but it still fills unset fields from `model.generation_config`. The feature check therefore skipped the protection without a word, and forced EOS overrode the mask again. Two changes replace it:
+
+- `run` assigns the fresh greedy config to `model.generation_config`, so the merge has nothing to inherit on either version.
+- `require_masked` replays every masked output against the allowlist and raises `RuntimeError` on the first token outside it. A future override then stops the run instead of changing the scores.
+
+A test gives a checkpoint forced EOS, minimum length, suppressed tokens, a repetition penalty, beams and sampling, and requires the same report as the same weights without them.
+
+Transformers 5 also loads a checkpoint in its saved dtype, where version 4 loaded float32. Both local-model paths now request float32, so a half-precision checkpoint gives the same comparison on either version.
 
 ## Semantic prefix masking
 

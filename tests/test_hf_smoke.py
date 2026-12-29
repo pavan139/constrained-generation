@@ -1,11 +1,54 @@
 """Opt-in random-checkpoint regression: forced EOS must not override masks."""
 
+from functools import wraps
 import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from constrained_generation.hf import run
+from constrained_generation.hf import require_masked, run
+
+
+def write_word_checkpoint(path, generation_defaults, dtype=None):
+    """Save a random one-layer GPT-2 whose only program token is STOP."""
+    import torch
+    from tokenizers import Tokenizer, models, pre_tokenizers
+    from transformers import GPT2Config, GPT2LMHeadModel, PreTrainedTokenizerFast
+
+    torch.set_num_threads(1)
+    torch.manual_seed(7)
+    tokenizer = Tokenizer(models.WordLevel({"<eos>": 0, "<unk>": 1, "STOP": 2, "<bos>": 3}, unk_token="<unk>"))
+    tokenizer.pre_tokenizer = pre_tokenizers.Whitespace()
+    fast = PreTrainedTokenizerFast(
+        tokenizer_object=tokenizer, eos_token="<eos>", unk_token="<unk>", bos_token="<bos>", model_max_length=1024
+    )
+    fast.save_pretrained(path)
+    model = GPT2LMHeadModel(
+        GPT2Config(
+            vocab_size=4,
+            n_positions=1024,
+            n_ctx=1024,
+            n_embd=16,
+            n_layer=1,
+            n_head=2,
+            bos_token_id=3,
+            eos_token_id=0,
+        )
+    ).eval()
+    for name, value in generation_defaults.items():
+        setattr(model.generation_config, name, value)
+    model.to(dtype or torch.float32).save_pretrained(path)
+    return fast, model
+
+
+class MaskAuditTests(unittest.TestCase):
+    def test_token_outside_the_mask_is_reported(self):
+        masks = {(): [2], (2,): [0]}
+        require_masked([2, 0], masks.__getitem__)
+        for ids, position in (([0], 0), ([2, 2], 1)):
+            with self.subTest(ids=ids), self.assertRaisesRegex(RuntimeError, f"position {position}.*outside the mask"):
+                require_masked(ids, masks.__getitem__)
 
 
 @unittest.skipUnless(os.environ.get("RUN_ML_SMOKE") == "1", "Set RUN_ML_SMOKE=1 with the ml extra installed")
@@ -71,39 +114,9 @@ class LocalHuggingFaceSmoke(unittest.TestCase):
                 self.assertLessEqual(mode["cases"][0]["tokens"], 4)
 
     def test_inherited_forced_eos_and_min_length_cannot_override_mask(self):
-        import torch
-        from tokenizers import Tokenizer, models, pre_tokenizers
-        from transformers import GPT2Config, GPT2LMHeadModel, PreTrainedTokenizerFast
-
-        torch.set_num_threads(1)
-        torch.manual_seed(7)
         with tempfile.TemporaryDirectory() as directory:
-            tokenizer = Tokenizer(models.WordLevel({"<eos>": 0, "<unk>": 1, "STOP": 2, "<bos>": 3}, unk_token="<unk>"))
-            tokenizer.pre_tokenizer = pre_tokenizers.Whitespace()
-            fast = PreTrainedTokenizerFast(
-                tokenizer_object=tokenizer,
-                eos_token="<eos>",
-                unk_token="<unk>",
-                bos_token="<bos>",
-                model_max_length=1024,
-            )
             path = Path(directory)
-            fast.save_pretrained(path)
-            model = GPT2LMHeadModel(
-                GPT2Config(
-                    vocab_size=4,
-                    n_positions=1024,
-                    n_ctx=1024,
-                    n_embd=16,
-                    n_layer=1,
-                    n_head=2,
-                    bos_token_id=3,
-                    eos_token_id=0,
-                )
-            ).eval()
-            model.generation_config.forced_eos_token_id = 0
-            model.generation_config.min_new_tokens = 8
-            model.save_pretrained(path)
+            fast, model = write_word_checkpoint(path, {"forced_eos_token_id": 0, "min_new_tokens": 8})
             encoded = fast("Return a program:", return_tensors="pt")
             before = model.generate(
                 **encoded,
@@ -120,6 +133,64 @@ class LocalHuggingFaceSmoke(unittest.TestCase):
                 self.assertEqual(row["text"], "STOP")
                 self.assertTrue(row["syntax_valid"])
                 self.assertTrue(row["budget_exhausted"])
+
+    def test_checkpoint_generation_defaults_change_no_output(self):
+        inherited = {
+            "forced_eos_token_id": 0,
+            "min_new_tokens": 8,
+            "suppress_tokens": [2],
+            "bad_words_ids": [[2]],
+            "repetition_penalty": 5.0,
+            "no_repeat_ngram_size": 1,
+            "num_beams": 3,
+            "do_sample": True,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            clean, poisoned = Path(directory) / "clean", Path(directory) / "poisoned"
+            write_word_checkpoint(clean, {})
+            write_word_checkpoint(poisoned, inherited)
+            expected, actual = run(str(clean), 2, 6), run(str(poisoned), 2, 6)
+            for mode, report in expected["approaches"].items():
+                for before, after in zip(report["cases"], actual["approaches"][mode]["cases"], strict=True):
+                    with self.subTest(mode=mode):
+                        self.assertEqual(
+                            {key: value for key, value in after.items() if key != "latency_ms"},
+                            {key: value for key, value in before.items() if key != "latency_ms"},
+                        )
+
+    def test_half_precision_checkpoint_still_runs_in_float32(self):
+        import torch
+        from transformers import GPT2LMHeadModel
+
+        from constrained_generation.beam_hf import run_beams
+
+        original, seen = GPT2LMHeadModel.forward, []
+
+        @wraps(original)
+        def recording(model, *args, **kwargs):
+            seen.append(model.dtype)
+            return original(model, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as directory:
+            write_word_checkpoint(Path(directory), {}, dtype=torch.float16)
+            for evaluate in (run, run_beams):
+                seen.clear()
+                with patch.object(GPT2LMHeadModel, "forward", recording):
+                    evaluate(directory, 1, 1)
+                self.assertEqual(set(seen), {torch.float32})
+
+    def test_override_that_survives_isolation_stops_the_run(self):
+        import torch
+        from transformers import GPT2LMHeadModel
+
+        def forces_eos(_model, input_ids, **_kwargs):
+            return torch.cat((input_ids, input_ids.new_zeros((1, 1))), dim=1)
+
+        with tempfile.TemporaryDirectory() as directory:
+            write_word_checkpoint(Path(directory), {})
+            with patch.object(GPT2LMHeadModel, "generate", forces_eos):
+                with self.assertRaisesRegex(RuntimeError, "outside the mask"):
+                    run(directory, 1, 1)
 
 
 if __name__ == "__main__":
