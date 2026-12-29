@@ -51,7 +51,8 @@ def run_beams(
     except ImportError as exc:
         raise RuntimeError("Install the optional ml extra") from exc
     tokenizer = AutoTokenizer.from_pretrained(str(path), local_files_only=True)
-    model = AutoModelForCausalLM.from_pretrained(str(path), local_files_only=True)
+    # Transformers 4 loads float32 by default and Transformers 5 loads the saved dtype.
+    model = AutoModelForCausalLM.from_pretrained(str(path), local_files_only=True, dtype=torch.float32)
     if getattr(model.config, "is_encoder_decoder", False):
         raise ValueError("A decoder-only causal model is required")
     device = "cuda" if torch.cuda.is_available() else "cpu"

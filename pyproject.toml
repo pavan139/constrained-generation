@@ -13,7 +13,7 @@ readme = "README.md"
 license = "MIT"
 
 [project.optional-dependencies]
-ml = ["torch>=2.2", "transformers>=4.45,<5"]
+ml = ["torch>=2.2", "transformers>=4.57.1,<6"]
 
 [project.scripts]
 constrained-generation = "constrained_generation.cli:main"

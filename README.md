@@ -57,7 +57,9 @@ python -m pip install -e '.[ml]'
 python -m constrained_generation hf-beam-evaluate --model /absolute/path/to/checkpoint --beam-width 4 --count 20 --token-budget 128 --output artifacts/hf-beams.json
 ```
 
-Known standalone ByteLevel decoders use compiled masks. Other tokenizers use a full-suffix reference path, and `--force-reference` sends any tokenizer down that path so you can compare the two. Sparse vocabulary IDs and model-output bounds are checked. Inherited forced-EOS and minimum-length settings cannot override the mask. Loading uses local files only, and the scorer recomputes each prefix instead of using a KV cache.
+Known standalone ByteLevel decoders use compiled masks. Other tokenizers use a full-suffix reference path, and `--force-reference` sends any tokenizer down that path so you can compare the two. Sparse vocabulary IDs and model-output bounds are checked. Inherited forced-EOS and minimum-length settings cannot override the mask. After each masked `generate()` call, every token is checked against the mask, and the run stops if one falls outside it. Loading uses local files only, and the scorer recomputes each prefix instead of using a KV cache.
+
+The `ml` extra accepts Transformers from 4.57.1 up to, but not including, 6. The integration tests pass on 4.57.1 and 5.27.1; other versions in that range have not been run. Weights load as float32 on both.
 
 Integration tests have run on tiny, randomly initialized checkpoints. The repo does not include a useful score from a pretrained model.
 

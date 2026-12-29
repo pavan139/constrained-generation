@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import inspect
 from pathlib import Path
 from time import perf_counter
 
@@ -22,6 +21,16 @@ def context_limit(config, tokenizer, fallback=4096):
     return min(limits) if limits else fallback
 
 
+def require_masked(ids, allowed_after) -> None:
+    """Fail loudly if generation emitted a token that the mask had ruled out."""
+    for position, token in enumerate(ids):
+        if token not in allowed_after(tuple(ids[:position])):
+            raise RuntimeError(
+                f"generate() emitted token {token} at position {position}, which is outside the mask. "
+                "Something in this Transformers version or checkpoint overrides prefix_allowed_tokens_fn."
+            )
+
+
 def run(model_path: str, count: int, token_budget: int) -> dict:
     path = Path(model_path).expanduser().resolve()
     if not path.is_dir():
@@ -31,13 +40,13 @@ def run(model_path: str, count: int, token_budget: int) -> dict:
     try:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
-        from transformers.generation.utils import GenerationMixin
     except ImportError as exc:
         raise RuntimeError("Install optional dependencies: pip install -e '.[ml]'") from exc
     tokenizer = AutoTokenizer.from_pretrained(str(path), local_files_only=True)
     if tokenizer.eos_token_id is None:
         raise ValueError("Tokenizer must define EOS")
-    model = AutoModelForCausalLM.from_pretrained(str(path), local_files_only=True)
+    # Transformers 4 loads float32 by default and Transformers 5 loads the saved dtype.
+    model = AutoModelForCausalLM.from_pretrained(str(path), local_files_only=True, dtype=torch.float32)
     if getattr(model.config, "is_encoder_decoder", False):
         raise ValueError("A decoder-only causal model is required")
     vocab_size = model.get_output_embeddings().weight.shape[0]
@@ -45,6 +54,18 @@ def run(model_path: str, count: int, token_budget: int) -> dict:
         raise ValueError("Tokenizer EOS is outside the model output vocabulary")
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device).eval()
+    # A checkpoint's forced BOS/EOS, min length, beams or suppressions must not
+    # override the advertised greedy constraint experiment. generate() fills unset
+    # fields from model.generation_config on Transformers 4 and 5, so replace that
+    # object instead of relying on a version-specific argument to skip the merge.
+    generation_config = GenerationConfig(
+        do_sample=False,
+        num_beams=1,
+        max_new_tokens=token_budget,
+        eos_token_id=tokenizer.eos_token_id,
+        pad_token_id=tokenizer.eos_token_id,
+    )
+    model.generation_config = generation_config
     all_rows = {"unconstrained_hf": [], "grammar_masked_hf": [], "semantic_masked_hf": []}
     for task in tasks()[:count]:
         prompt = (
@@ -63,36 +84,26 @@ def run(model_path: str, count: int, token_budget: int) -> dict:
             cache = {}
             grammar = SemanticGrammar(task.initial) if mode == "semantic_masked_hf" else Grammar()
 
-            def allowed(_batch_id, input_ids):
-                suffix = tuple(input_ids[prompt_length:].tolist())
+            def allowed_after(suffix):
                 if suffix not in cache:
                     cache[suffix] = token_allowlist(tokenizer, list(suffix), grammar, vocab_size)
                 return cache[suffix]
 
+            def allowed(_batch_id, input_ids):
+                return allowed_after(tuple(input_ids[prompt_length:].tolist()))
+
             kwargs = {"prefix_allowed_tokens_fn": allowed} if mode != "unconstrained_hf" else {}
-            # A checkpoint's forced BOS/EOS, min length, beams or suppressions
-            # must not override the advertised greedy constraint experiment.
-            generation_config = GenerationConfig(
-                do_sample=False,
-                num_beams=1,
-                max_new_tokens=token_budget,
-                eos_token_id=tokenizer.eos_token_id,
-                pad_token_id=tokenizer.eos_token_id,
-            )
-            defaults = (
-                {"use_model_defaults": False}
-                if "use_model_defaults" in inspect.signature(GenerationMixin.generate).parameters
-                else {}
-            )
             if device == "cuda":
                 torch.cuda.synchronize()
             start = perf_counter()
             with torch.no_grad():
-                output = model.generate(**encoded, generation_config=generation_config, **defaults, **kwargs)
+                output = model.generate(**encoded, generation_config=generation_config, **kwargs)
             if device == "cuda":
                 torch.cuda.synchronize()
             latency_ms = (perf_counter() - start) * 1000
             ids = output[0, prompt_length:].tolist()
+            if mode != "unconstrained_hf":
+                require_masked(ids, allowed_after)
             ended = bool(ids and ids[-1] == tokenizer.eos_token_id)
             text = tokenizer.decode(
                 ids[:-1] if ended else ids, skip_special_tokens=False, clean_up_tokenization_spaces=False
